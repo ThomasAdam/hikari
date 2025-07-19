@@ -653,7 +653,7 @@ new_xdg_surface_handler(struct wl_listener *listener, void *data)
 static void
 setup_xdg_shell(struct hikari_server *server)
 {
-  server->xdg_shell = wlr_xdg_shell_create(server->display);
+  server->xdg_shell = wlr_xdg_shell_create(server->display, 1);
 
   server->new_xdg_surface.notify = new_xdg_surface_handler;
   wl_signal_add(
@@ -693,8 +693,9 @@ output_layout_change_handler(struct wl_listener *listener, void *data)
   struct hikari_output *output;
   wl_list_for_each (output, &server->outputs, server_outputs) {
     struct wlr_output *wlr_output = output->wlr_output;
-    struct wlr_box *output_box =
-        wlr_output_layout_get_box(hikari_server.output_layout, wlr_output);
+    struct wlr_box *output_box =NULL;
+
+    wlr_output_layout_get_box(hikari_server.output_layout, wlr_output, output_box);
 
     output->geometry.x = output_box->x;
     output->geometry.y = output_box->y;

@@ -1,7 +1,8 @@
 #if !defined(HIKARI_INDICATOR_BAR_H)
 #define HIKARI_INDICATOR_BAR_H
 
-#include <wlr/types/wlr_surface.h>
+#include <wlr/types/wlr_compositor.h>
+#include <wlr/types/wlr_subcompositor.h>
 
 struct hikari_indicator;
 struct hikari_renderer;

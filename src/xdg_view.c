@@ -9,7 +9,8 @@
 #include <wlr/types/wlr_cursor.h>
 #include <wlr/types/wlr_matrix.h>
 #include <wlr/types/wlr_output_layout.h>
-#include <wlr/types/wlr_surface.h>
+#include <wlr/types/wlr_compositor.h>
+#include <wlr/types/wlr_subcompositor.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/edges.h>
 
@@ -60,13 +61,13 @@ commit_handler(struct wl_listener *listener, void *data)
       case HIKARI_OPERATION_TYPE_FULL_MAXIMIZE:
       case HIKARI_OPERATION_TYPE_VERTICAL_MAXIMIZE:
       case HIKARI_OPERATION_TYPE_HORIZONTAL_MAXIMIZE:
-        wlr_xdg_toplevel_set_tiled(surface,
+        wlr_xdg_toplevel_set_tiled(xdg_view->surface->toplevel,
             WLR_EDGE_LEFT | WLR_EDGE_RIGHT | WLR_EDGE_TOP | WLR_EDGE_BOTTOM);
         break;
 
       case HIKARI_OPERATION_TYPE_RESET:
       case HIKARI_OPERATION_TYPE_UNMAXIMIZE:
-        wlr_xdg_toplevel_set_tiled(surface, WLR_EDGE_NONE);
+        wlr_xdg_toplevel_set_tiled(xdg_view->surface->toplevel, WLR_EDGE_NONE);
         break;
 
       case HIKARI_OPERATION_TYPE_RESIZE:
@@ -233,7 +234,7 @@ activate(struct hikari_view *view, bool active)
   struct hikari_xdg_view *xdg_view = (struct hikari_xdg_view *)view;
 
   if (xdg_view->surface->role == WLR_XDG_SURFACE_ROLE_TOPLEVEL) {
-    wlr_xdg_toplevel_set_activated(xdg_view->surface, active);
+    wlr_xdg_toplevel_set_activated(xdg_view->surface->toplevel, active);
 
     hikari_view_damage_whole(view);
   }
@@ -245,7 +246,7 @@ resize(struct hikari_view *view, int width, int height)
   struct hikari_xdg_view *xdg_view = (struct hikari_xdg_view *)view;
 
   if (xdg_view->surface->role == WLR_XDG_SURFACE_ROLE_TOPLEVEL) {
-    return wlr_xdg_toplevel_set_size(xdg_view->surface, width, height);
+    return wlr_xdg_toplevel_set_size(xdg_view->surface->toplevel, width, height);
   }
 
   return 0;
@@ -256,7 +257,7 @@ quit(struct hikari_view *view)
 {
   struct hikari_xdg_view *xdg_view = (struct hikari_xdg_view *)view;
 
-  wlr_xdg_toplevel_send_close(xdg_view->surface);
+  wlr_xdg_toplevel_send_close(xdg_view->surface->toplevel);
 }
 
 static void
@@ -429,9 +430,7 @@ request_fullscreen_handler(struct wl_listener *listener, void *data)
   struct hikari_xdg_view *xdg_view =
       wl_container_of(listener, xdg_view, request_fullscreen);
 
-  struct wlr_xdg_toplevel_set_fullscreen_event *event = data;
-
-  wlr_xdg_toplevel_set_fullscreen(xdg_view->surface, event->fullscreen);
+  wlr_xdg_toplevel_set_fullscreen(xdg_view->surface->toplevel, xdg_view->surface->toplevel->requested.fullscreen);
 }
 
 static void

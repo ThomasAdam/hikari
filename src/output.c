@@ -152,8 +152,10 @@ hikari_output_enable(struct hikari_output *output)
 static void
 output_geometry(struct hikari_output *output)
 {
-  struct wlr_box *output_box = wlr_output_layout_get_box(
-      hikari_server.output_layout, output->wlr_output);
+  struct wlr_box *output_box = NULL;
+
+  wlr_output_layout_get_box(
+      hikari_server.output_layout, output->wlr_output, output_box);
 
   output->geometry.x = output_box->x;
   output->geometry.y = output_box->y;
