@@ -413,10 +413,10 @@ xdg_popup_create(struct wlr_xdg_popup *wlr_popup, struct hikari_view *parent)
   wl_signal_add(&wlr_popup->base->events.new_popup, &popup->new_popup);
 
   popup->map.notify = popup_map;
-  wl_signal_add(&wlr_popup->base->events.map, &popup->map);
+  wl_signal_add(&wlr_popup->base->surface->events.map, &popup->map);
 
   popup->unmap.notify = popup_unmap;
-  wl_signal_add(&wlr_popup->base->events.unmap, &popup->unmap);
+  wl_signal_add(&wlr_popup->base->surface->events.unmap, &popup->unmap);
 
   hikari_view_child_init(
       (struct hikari_view_child *)popup, parent, wlr_popup->base->surface);
@@ -474,10 +474,10 @@ hikari_xdg_view_init(struct hikari_xdg_view *xdg_view,
   xdg_view->surface->data = xdg_view;
 
   xdg_view->map.notify = map_handler;
-  wl_signal_add(&xdg_surface->events.map, &xdg_view->map);
+  wl_signal_add(&xdg_surface->surface->events.map, &xdg_view->map);
 
   xdg_view->unmap.notify = unmap_handler;
-  wl_signal_add(&xdg_surface->events.unmap, &xdg_view->unmap);
+  wl_signal_add(&xdg_surface->surface->events.unmap, &xdg_view->unmap);
 
   xdg_view->destroy.notify = destroy_handler;
   wl_signal_add(&xdg_surface->events.destroy, &xdg_view->destroy);

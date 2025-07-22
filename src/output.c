@@ -102,8 +102,10 @@ void
 hikari_output_damage_whole(struct hikari_output *output)
 {
   assert(output != NULL);
-
-  wlr_output_damage_add_whole(output->damage);
+  assert(output->wlr_output != NULL);
+  
+  wlr_damage_ring_add_whole(output->damage);
+  wlr_output_schedule_frame(output->wlr_output);
 }
 
 void
@@ -140,10 +142,11 @@ hikari_output_enable(struct hikari_output *output)
 
   wl_list_remove(&output->damage_frame.link);
   output->damage_frame.notify = hikari_renderer_damage_frame_handler;
-  wl_signal_add(&output->damage->events.frame, &output->damage_frame);
+  wl_signal_add(&output->wlr_output->events.frame, &output->damage_frame);
 
   wlr_output_enable(wlr_output, true);
   wlr_output_commit(wlr_output);
+
   hikari_output_damage_whole(output);
 
   output->enabled = true;
@@ -182,15 +185,6 @@ output_geometry(struct hikari_output *output)
 /*   output_geometry(output); */
 /* } */
 
-static void
-damage_destroy_handler(struct wl_listener *listener, void *data)
-{
-  struct hikari_output *output =
-      wl_container_of(listener, output, damage_destroy);
-
-  hikari_output_disable(output);
-}
-
 #ifdef HAVE_LAYERSHELL
 static void
 close_layers(struct wl_list *layers)
@@ -224,7 +218,7 @@ hikari_output_init(struct hikari_output *output, struct wlr_output *wlr_output)
   bool noop = wlr_output->backend == hikari_server.noop_backend;
 
   output->wlr_output = wlr_output;
-  output->damage = wlr_output_damage_create(wlr_output);
+  wlr_damage_ring_init(output->damage);
   output->background = NULL;
   output->enabled = false;
   output->workspace = hikari_malloc(sizeof(struct hikari_workspace));
@@ -252,9 +246,6 @@ hikari_output_init(struct hikari_output *output, struct wlr_output *wlr_output)
     bool first = wl_list_empty(&hikari_server.outputs);
 
     wl_list_insert(&hikari_server.outputs, &output->server_outputs);
-
-    output->damage_destroy.notify = damage_destroy_handler;
-    wl_signal_add(&output->damage->events.destroy, &output->damage_destroy);
 
     if (!wl_list_empty(&wlr_output->modes)) {
       struct wlr_output_mode *mode =
@@ -339,7 +330,6 @@ hikari_output_fini(struct hikari_output *output)
     }
 
     wl_list_remove(&output->server_outputs);
-    wl_list_remove(&output->damage_destroy.link);
   } else {
     hikari_server.workspace = NULL;
   }
@@ -351,8 +341,10 @@ hikari_output_fini(struct hikari_output *output)
 void
 hikari_output_move(struct hikari_output *output, double lx, double ly)
 {
+#if 0
   wlr_output_layout_move(
       hikari_server.output_layout, output->wlr_output, lx, ly);
+#endif
 }
 
 #define CYCLE_OUTPUT(name)                                                     \

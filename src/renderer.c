@@ -564,13 +564,18 @@ hikari_renderer_damage_frame_handler(struct wl_listener *listener, void *data)
   pixman_region32_t buffer_damage;
   pixman_region32_init(&buffer_damage);
 
-  bool needs_frame;
-  if (!wlr_output_damage_attach_render(
-          output->damage, &needs_frame, &buffer_damage)) {
+  int buf_age;
+
+  if (!wlr_output_attach_render(output->wlr_output, &buf_age))
+    goto render_done;
+
+  wlr_damage_ring_get_buffer_damage(output->damage, buf_age, &buffer_damage);
+  if (!output->wlr_output->needs_frame &&
+      !pixman_region32_not_empty(&output->damage->current)) {
     goto render_done;
   }
 
-  if (!needs_frame) {
+  if (!output->wlr_output->needs_frame) {
     wlr_output_rollback(output->wlr_output);
     goto render_done;
   }

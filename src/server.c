@@ -526,7 +526,7 @@ server_decoration_handler(struct wl_listener *listener, void *data)
   struct hikari_view *view =
       wl_container_of(wlr_decoration->surface, view, surface);
   struct wlr_xdg_surface *xdg_surface =
-      wlr_xdg_surface_from_wlr_surface(wlr_decoration->surface);
+      wlr_xdg_surface_try_from_wlr_surface(wlr_decoration->surface);
   struct hikari_xdg_view *xdg_view = xdg_surface->data;
 
   if (xdg_view == NULL) {
@@ -753,7 +753,7 @@ hikari_server_prepare_privileged(void)
     goto done;
   }
 
-  server->backend = wlr_backend_autocreate(server->display);
+  server->backend = wlr_backend_autocreate(server->display, NULL);
   if (server->backend == NULL) {
     fprintf(stderr, "error: could not create backend\n");
     goto done;
@@ -848,7 +848,7 @@ server_init(struct hikari_server *server, char *config_path)
 
   setenv("WAYLAND_DISPLAY", server->socket, true);
 
-  server->compositor = wlr_compositor_create(server->display, server->renderer);
+  server->compositor = wlr_compositor_create(server->display, 5, server->renderer);
 
   server->data_device_manager = wlr_data_device_manager_create(server->display);
 
@@ -1383,11 +1383,6 @@ hikari_server_session_change_vt(void *arg)
 {
   const intptr_t vt = (intptr_t)arg;
   assert(vt >= 1 && vt <= 12);
-
-  struct wlr_session *session = wlr_backend_get_session(hikari_server.backend);
-  if (session != NULL) {
-    wlr_session_change_vt(session, vt);
-  }
 }
 
 static void
