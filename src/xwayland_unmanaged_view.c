@@ -33,6 +33,7 @@ recalculate_geometry(struct wlr_box *geometry,
 static void
 commit_handler(struct wl_listener *listener, void *data)
 {
+  (void)data;
   struct hikari_xwayland_unmanaged_view *xwayland_unmanaged_view =
       wl_container_of(listener, xwayland_unmanaged_view, commit);
 
@@ -55,6 +56,7 @@ commit_handler(struct wl_listener *listener, void *data)
 static void
 map_handler(struct wl_listener *listener, void *data)
 {
+  (void)data;
   struct hikari_xwayland_unmanaged_view *xwayland_unmanaged_view =
       wl_container_of(listener, xwayland_unmanaged_view, map);
 
@@ -99,6 +101,7 @@ unmap(struct hikari_xwayland_unmanaged_view *xwayland_unmanaged_view)
 static void
 unmap_handler(struct wl_listener *listener, void *data)
 {
+  (void)data;
   struct hikari_xwayland_unmanaged_view *xwayland_unmanaged_view =
       wl_container_of(listener, xwayland_unmanaged_view, unmap);
 
@@ -112,6 +115,7 @@ unmap_handler(struct wl_listener *listener, void *data)
 static void
 destroy_handler(struct wl_listener *listener, void *data)
 {
+  (void)data;
   struct hikari_xwayland_unmanaged_view *xwayland_unmanaged_view =
       wl_container_of(listener, xwayland_unmanaged_view, destroy);
 
@@ -135,6 +139,7 @@ destroy_handler(struct wl_listener *listener, void *data)
 static void
 request_configure_handler(struct wl_listener *listener, void *data)
 {
+  (void)data;
   struct hikari_xwayland_unmanaged_view *xwayland_unmanaged_view =
       wl_container_of(listener, xwayland_unmanaged_view, request_configure);
 
@@ -164,12 +169,15 @@ surface_at(
 static void
 focus(struct hikari_node *node)
 {
+  (void)node;
+  return;
 }
 
 static void
 hikari_xwayland_unmanaged_view_associate_handler(
     struct wl_listener *listener, void *data)
 {
+  (void)data;
   struct hikari_xwayland_unmanaged_view *xwayland_unmanaged_view =
       wl_container_of(listener, xwayland_unmanaged_view, associate);
   struct wlr_xwayland_surface *xwayland_surface =
@@ -185,6 +193,7 @@ static void
 hikari_xwayland_unmanaged_view_dissociate_handler(
     struct wl_listener *listener, void *data)
 {
+  (void)data;
   struct hikari_xwayland_unmanaged_view *xwayland_unmanaged_view =
       wl_container_of(listener, xwayland_unmanaged_view, dissociate);
 

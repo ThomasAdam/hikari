@@ -16,7 +16,7 @@ static int
 conversation_handler(int num_msg,
     const struct pam_message **msg,
     struct pam_response **resp,
-    void *data)
+    void *data __attribute__((unused)))
 {
   struct pam_response *pam_reply = calloc(num_msg, sizeof(struct pam_response));
 
@@ -69,9 +69,8 @@ check_password(const char *username)
 }
 
 int
-main(int argc, char **argv)
+main(int argc __attribute__((unused)), char **argv __attribute__((unused)))
 {
-  char input;
   bool success = false;
   struct passwd *passwd = getpwuid(getuid());
 

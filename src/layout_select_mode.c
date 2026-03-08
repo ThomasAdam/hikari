@@ -66,12 +66,19 @@ key_handler(
 
 static void
 modifiers_handler(struct hikari_keyboard *keyboard)
-{}
+{
+  (void)keyboard;
+  return;
+}
 
 static void
 button_handler(
     struct hikari_cursor *cursor, struct wlr_pointer_button_event *event)
-{}
+{
+  (void)cursor;
+  (void)event;
+  return;
+}
 
 static void
 cancel(void)
@@ -86,7 +93,10 @@ cancel(void)
 
 static void
 cursor_move(uint32_t time_msec)
-{}
+{
+  (void)time_msec;
+  return;
+}
 
 void
 hikari_layout_select_mode_init(
